@@ -1,0 +1,25 @@
+# language: YAML, file: samara-almaty-clicker/docker-compose.yml, target: Production low-footprint Docker Compose (Germany VPS + NPM)
+services:
+  rahmet-web:
+    image: nginx:1.27-alpine
+    container_name: rahmet-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3046:80"
+    volumes:
+      - ./dist:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - npm_net
+    mem_limit: 32m
+    cpus: 0.15
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  npm_net:
+    name: nginx-proxy-manager_default
+    external: true
